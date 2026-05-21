@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<style>
+	.frac {
+    	display: inline-block;
+    	position: relative;
+    	vertical-align: middle;
+    	letter-spacing: 0.001em;
+    	text-align: center;
+	}
+	.frac > span {
+    	display: block;
+    	padding: 0.1em;
+	}
+	.frac span.bottom {
+    	border-top: thin solid black;
+	}
+	.frac span.symbol {
+    	display: none;
+	} 
+	
+	.grid-container{
+		display: grid;
+		grid-template-columns: auto auto auto auto auto auto;
+		padding: 10px;
+		width: 100vw;
+		height: 100vh;
+	}
+	.grid-container>div{
+		padding: 20px;
+		font-size: 30px;
+		text-align: center;
+	}
+	.top{
+		grid-column:1/6;
+	}
+	.columnL{
+		grid-area: 2 / 1 / span 4 / span 1;
+	}
+	.questionBody{
+		grid-area: 2 /2 / span 3/span 4;
+		text-align: left;
+	}
+	.answerFields{
+		grid-area: 5 / 2/ span 1/ span 4;	
+	}
+	.columnR{
+		grid-area:2/6/span 4/ span 1;	
+	}
+	.bottom{
+		grid-column:1/6;	
+	}
+	.button{
+		background-color: black;	
+	}
+	</style>
+<script>
+	var answer=0;
+	var correct = 0;
+	var incorrect = 0;
+	function randomNumberBetween(min,max){
+		return Math.floor(Math.random() * ((max-min)+1))+min;
+	}
+	function randomNumberBetweenExcluding(min, max, exclude){
+		var rand = randomNumberBetween(min, max-1);
+		if(rand<exclude){
+			return rand;
+		} else{
+			return rand+1;
+		}
+	}
+	function dealingWithOne(number){
+		if(number === "-1" || number === -1 || number === "- 1"){
+			return "-";
+		}
+		if(number === "1" || number === 1){
+			return "";
+		}
+		if(number === "+ 1"){
+			return "+";
+		}
+		return number;
+	}
+	
+	function initilize(){
+		document.getElementById('questionBody').textContent = "The goal of this section is to help you work on your mental Algebra. Once you hit 'continue' this text will be replaced with a Foiling problem, where you either need to determine the last term, or the middle term. This will keep track of your score as long as you DO NOT refresh the page. Make sure to take note of your score elsewhere!";
+		
+		const btn = document.createElement('button');
+   	 	btn.textContent = 'Continue';
+    	btn.addEventListener('click', newProblem);
+    	const field = document.getElementById('answerFields');
+    	field.innerHTML = '';
+    	field.appendChild(btn);
+    	}
+	function newProblem(){
+		var question = randomNumberBetween(0,1);
+		if(question == 1){
+		document.getElementById('questionBody').innerHTML = newQuestionC();}
+		else{
+			document.getElementById('questionBody').innerHTML = newQuestionX();
+		}
+		document.getElementById('score').innerHTML = "<div> correct: " + correct + "</div><div> incorrect: "+ incorrect + "</div>";
+		
+		
+	}
+	
+	function checkAnswer(){
+		var option = document.getElementById("input").value;
+		
+		if(Number(option)===answer){
+			correct = correct +1;
+		}
+		else{
+			incorrect = incorrect + 1;
+		}
+		newProblem();
+	}
+	function newQuestionX(){
+		var a = randomNumberBetween(1,30);
+		var b = randomNumberBetween(1,30);
+		answer = a+b;
+		const field = document.getElementById('answerFields');
+    field.innerHTML = "x<sup>2</sup> + <input type='number' id='input' min='-1000' max='1000'> x + " + a*b;
+    
+    const btn = document.createElement('button');
+    btn.id = 'next';
+    btn.textContent = 'Next';
+    btn.addEventListener('click', checkAnswer);
+    field.appendChild(btn);
+		return "(x+ "+a+")(x +"+b+")";
+	}
+	function newQuestionC(){
+		var a = randomNumberBetween(1,30);
+		var b = randomNumberBetween(1,30);
+		answer = a*b;
+		const field = document.getElementById('answerFields');
+    field.innerHTML = "x<sup>2</sup> + " + (a+b) + "x + <input type='number' id='input' min='-1000' max='1000'>";
+
+    const btn = document.createElement('button');
+    btn.id = 'next';
+    btn.textContent = 'Next';
+    btn.addEventListener('click', checkAnswer);
+    field.appendChild(btn);		return "(x+ "+a+")(x +"+b+")";
+	}
+</script>
+<body onload="initilize()">
+<div class="grid-container">
+	<div class="top"></div>
+	<div class="columnL" id ="score"></div>
+	<div class="questionBody" id="questionBody"></div>
+	<div class="answerFields" id = "answerFields"></div>
+	<div class="columnR"></div>
+	<div class="bottom"></div>
+</div>
+<script>
+	initilize();
+</script>
+</body>
+</html>
